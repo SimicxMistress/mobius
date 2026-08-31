@@ -1,0 +1,9 @@
+# Keep source LF everywhere. Foundry loads these directly and the module is
+# developed on Windows but consumed on every platform, so normalising here stops
+# a checkout from rewriting the working copy that is synced into Foundry.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.ogg binary
+*.webm binary
