@@ -1,0 +1,35 @@
+{
+  "id": "mobius",
+  "title": "Mobius",
+  "description": "Turn a rectangular Scene Region into an infinite looping hallway. Tokens that cross a seam wrap to the far end, and repeated ghost copies of everything inside are rendered past both ends so you can see yourself and others receding down a corridor that has no end.",
+  "version": "0.1.1",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13",
+    "maximum": "13"
+  },
+  "authors": [
+    {
+      "name": "Josh"
+    }
+  ],
+  "esmodules": [
+    "scripts/mobius.mjs"
+  ],
+  "styles": [
+    "styles/mobius.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "documentTypes": {
+    "RegionBehavior": {
+      "corridor": {}
+    }
+  },
+  "socket": false
+}

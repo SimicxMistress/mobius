@@ -1,0 +1,11 @@
+# Packaged releases
+*.zip
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / tooling
+node_modules/
+.vscode/

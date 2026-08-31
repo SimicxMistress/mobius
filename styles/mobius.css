@@ -1,0 +1,4 @@
+/* Region behavior sheet: keep the Mobius fields visually grouped. */
+.region-behavior-config .form-group[data-field-name^="system."] .hint {
+  font-size: var(--font-size-12);
+}

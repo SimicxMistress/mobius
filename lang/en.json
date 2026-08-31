@@ -1,0 +1,27 @@
+{
+  "TYPES.RegionBehavior.mobius.corridor": "Mobius Corridor",
+
+  "MOBIUS.CORRIDOR.FIELDS.axis.label": "Travel Axis",
+  "MOBIUS.CORRIDOR.FIELDS.axis.hint": "Which way the hallway runs. The two ends along this axis are glued together. Auto picks the region's longer side.",
+  "MOBIUS.CORRIDOR.AXIS.auto": "Auto (longer side)",
+  "MOBIUS.CORRIDOR.AXIS.x": "Horizontal",
+  "MOBIUS.CORRIDOR.AXIS.y": "Vertical",
+
+  "MOBIUS.CORRIDOR.FIELDS.repeats.label": "Visible Repetitions",
+  "MOBIUS.CORRIDOR.FIELDS.repeats.hint": "How many copies of the corridor to draw past each seam. Needs empty map space beyond the hallway ends to draw into. 2 is usually enough to sell it.",
+
+  "MOBIUS.CORRIDOR.FIELDS.ghostTokens.label": "Mirror Tokens",
+  "MOBIUS.CORRIDOR.FIELDS.ghostTokens.hint": "Draw copies of every token inside the corridor at each repetition, so you can see yourself and others receding down the hall.",
+
+  "MOBIUS.CORRIDOR.FIELDS.notifyOnWrap.label": "Announce Wraps (GM)",
+  "MOBIUS.CORRIDOR.FIELDS.notifyOnWrap.hint": "Post a GM-only notification whenever a token crosses a seam. Useful while tuning, noisy in play.",
+
+  "MOBIUS.SETTINGS.ghostsEnabled.name": "Render Corridor Ghosts",
+  "MOBIUS.SETTINGS.ghostsEnabled.hint": "Draw the repeated token copies that make a Mobius corridor look endless. Turn off to see the raw geometry, or if performance suffers.",
+
+  "MOBIUS.SETTINGS.maxGhostsPerToken.name": "Ghost Repetition Cap",
+  "MOBIUS.SETTINGS.maxGhostsPerToken.hint": "A per-client ceiling on repetitions, applied on top of each corridor's own setting. Lower this on weaker machines.",
+
+  "MOBIUS.SETTINGS.debug.name": "Debug Logging",
+  "MOBIUS.SETTINGS.debug.hint": "Log wraps and ghost rebuilds to the console."
+}
