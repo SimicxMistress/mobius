@@ -13,15 +13,33 @@
   "MOBIUS.CORRIDOR.FIELDS.ghostTokens.label": "Mirror Tokens",
   "MOBIUS.CORRIDOR.FIELDS.ghostTokens.hint": "Draw copies of every token inside the corridor at each repetition, so you can see yourself and others receding down the hall.",
 
+  "MOBIUS.CORRIDOR.FIELDS.cloneWalls.label": "Mirror Walls",
+  "MOBIUS.CORRIDOR.FIELDS.cloneWalls.hint": "Give the repeated corridors real walls, so sight, light and sound stop at the hallway edges instead of spilling sideways. Turning this off breaks the illusion for anyone with a long sight radius.",
+
+  "MOBIUS.CORRIDOR.FIELDS.cloneBackground.label": "Mirror Background",
+  "MOBIUS.CORRIDOR.FIELDS.cloneBackground.hint": "Repeat the corridor's slice of the scene background art past each seam, so the copies have floor under them.",
+
+  "MOBIUS.CORRIDOR.FIELDS.cloneTiles.label": "Mirror Tiles",
+  "MOBIUS.CORRIDOR.FIELDS.cloneTiles.hint": "Repeat any tiles overlapping the corridor. Each repetition is masked to its own rectangle, so a tile that overhangs the region is clipped rather than bleeding into the next copy.",
+
+  "MOBIUS.CORRIDOR.FIELDS.cloneLights.label": "Mirror Lights",
+  "MOBIUS.CORRIDOR.FIELDS.cloneLights.hint": "Repeat the ambient lights inside the corridor. Without this a torchlit hallway ends in darkness, which reads as a wall and gives the trick away.",
+
   "MOBIUS.CORRIDOR.FIELDS.notifyOnWrap.label": "Announce Wraps (GM)",
   "MOBIUS.CORRIDOR.FIELDS.notifyOnWrap.hint": "Post a GM-only notification whenever a token crosses a seam. Useful while tuning, noisy in play.",
 
-  "MOBIUS.SETTINGS.ghostsEnabled.name": "Render Corridor Ghosts",
+  "MOBIUS.SETTINGS.ghostsEnabled.name": "Render Token Ghosts",
   "MOBIUS.SETTINGS.ghostsEnabled.hint": "Draw the repeated token copies that make a Mobius corridor look endless. Turn off to see the raw geometry, or if performance suffers.",
+
+  "MOBIUS.SETTINGS.backdropEnabled.name": "Render Repeated Art",
+  "MOBIUS.SETTINGS.backdropEnabled.hint": "Draw the repeated background and tile art past each seam. Turn off to see exactly where the real corridor ends.",
+
+  "MOBIUS.SETTINGS.lightsEnabled.name": "Render Cloned Lights",
+  "MOBIUS.SETTINGS.lightsEnabled.hint": "Light the repeated corridors the way the real one is lit. Each cloned light is a real light source, so this is the most expensive mirrored layer.",
 
   "MOBIUS.SETTINGS.maxGhostsPerToken.name": "Ghost Repetition Cap",
   "MOBIUS.SETTINGS.maxGhostsPerToken.hint": "A per-client ceiling on repetitions, applied on top of each corridor's own setting. Lower this on weaker machines.",
 
   "MOBIUS.SETTINGS.debug.name": "Debug Logging",
-  "MOBIUS.SETTINGS.debug.hint": "Log wraps and ghost rebuilds to the console."
+  "MOBIUS.SETTINGS.debug.hint": "Log wraps, edge injection and mirror rebuilds to the console."
 }

@@ -7,6 +7,8 @@ export const BEHAVIOR_TYPE = `${MODULE_ID}.corridor`;
 export const SETTINGS = {
   debug: "debug",
   ghostsEnabled: "ghostsEnabled",
+  backdropEnabled: "backdropEnabled",
+  lightsEnabled: "lightsEnabled",
   maxGhostsPerToken: "maxGhostsPerToken"
 };
 

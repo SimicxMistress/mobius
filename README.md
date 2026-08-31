@@ -56,9 +56,9 @@ the ends lead wherever the map leads. That is the GM's lever for letting the par
 
 Client settings add a per-machine repetition cap and debug logging.
 
-## What Phase 1 does and does not do
+## What works
 
-Working:
+Phase 1 — the loop:
 
 - Seam wrapping, modulo the period — a single long drag across several periods lands
   correctly and keeps its measured distance.
@@ -74,14 +74,25 @@ Working:
 - Re-entrancy guard via the `displace` action stamp, so a wrap cannot trigger itself.
 - Single-client execution, so connected clients do not race to move the token.
 
-Not yet — these are Phase 2 and 3:
+Phase 2 — making the repetitions real:
 
-- **Cloned walls.** The repetitions have no walls of their own, so vision spills sideways
-  past the seams. Until Phase 2, give the corridor a vision-blocking bend or keep sight
-  ranges under one period. This is the single biggest gap.
-- **Repeated background art.** Ghost tokens currently float over whatever is past the
-  seam. Phase 2 repeats the region's slice of the scene background.
-- **Cloned lights, tiles, and drawings.** Phase 3.
+- **Cloned wall edges.** Every wall inside the corridor is clipped to the region and
+  re-inserted at each repetition through the `initializeEdges` hook, so sight, light and
+  sound stop at the hallway edges instead of spilling sideways. They participate in vision
+  polygons without ever touching the database, and vanish when the corridor is disarmed.
+  The clipping is what makes copies tile exactly — an unclipped wall overhanging the
+  region would double up against its own neighbour.
+- **Repeated background and tile art**, each repetition masked to its own rectangle so an
+  overhanging tile is clipped rather than bleeding into the next copy.
+- **Cloned lights**, as document-free sources. A torchlit corridor whose repetitions were
+  dark read as a wall at the end of the hall, which gave the whole trick away.
+
+Each of the four mirrored layers has its own per-corridor toggle, and the expensive ones
+have client settings too.
+
+Not yet — Phase 3:
+
+- **Cloned drawings.**
 - **Ghost nameplates and health bars.** Those live outside `canvas.primary`, so they need
   a second container in the token layer.
 - **True Mobius half-twist.** Deliberately out of scope — this is a cylinder.
@@ -89,7 +100,9 @@ Not yet — these are Phase 2 and 3:
 ## Diagnostics
 
 ```js
-mobius.probe()             // dump corridor geometry and the APIs Mobius depends on
+mobius.diagnose()          // PASS/FAIL table through the whole chain, per corridor
+mobius.probe()             // corridor geometry and the APIs Mobius depends on
+mobius.trace()             // log each token move + computed winding; returns a stop fn
 mobius.drawDebugOverlay()  // toggle seam + repetition outlines on the canvas
 ```
 
@@ -123,10 +136,18 @@ has the animation in hand.
 scripts/
   mobius.mjs      entry point, hook wiring
   constants.mjs   ids, settings keys, logging
-  geometry.mjs    Corridor: axis, period, seams, wrapPoint
+  geometry.mjs    Corridor: axis, period, seams, wrapPoint, repetitions
   wrap.mjs        seam crossing and instant displacement
-  ghosts.mjs      the repeated-copy renderer
   behavior.mjs    the mobius.corridor RegionBehaviorType
+  mirror.mjs      coordinator: what to rebuild, and how expensive it is
+  ghosts.mjs      repeated token sprites
+  edges.mjs       cloned wall edges + segment clipping
+  backdrop.mjs    repeated background and tile art
+  lights.mjs      cloned light sources
   settings.mjs    client settings
-  debug.mjs       probe and overlay
+  debug.mjs       diagnose, probe, trace, overlay
 ```
+
+The split in `mirror.mjs` matters for performance. Ghost sprites are cheap and move with
+every token; cloned edges force a full perception recompute. Token movement must never
+touch the edge or lighting layers, and that distinction lives in one place.

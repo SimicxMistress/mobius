@@ -45,6 +45,41 @@ export class Corridor {
     return this.behavior.system.ghostTokens;
   }
 
+  get cloneWalls() {
+    return this.behavior.system.cloneWalls;
+  }
+
+  get cloneBackground() {
+    return this.behavior.system.cloneBackground;
+  }
+
+  get cloneTiles() {
+    return this.behavior.system.cloneTiles;
+  }
+
+  get cloneLights() {
+    return this.behavior.system.cloneLights;
+  }
+
+  /** The corridor rectangle translated by repetition index k. */
+  rectAt(k) {
+    const o = this.offset(k);
+    return new PIXI.Rectangle(this.rect.x + o.x, this.rect.y + o.y, this.rect.width, this.rect.height);
+  }
+
+  /** Repetition indices to render, excluding the real corridor itself. */
+  *repetitions() {
+    for (let k = -this.repeats; k <= this.repeats; k++) {
+      if (k !== 0) yield k;
+    }
+  }
+
+  /** Does an axis-aligned box overlap the corridor rectangle? */
+  overlapsRect(box) {
+    return (box.x < this.rect.x + this.rect.width) && (box.x + box.width > this.rect.x)
+      && (box.y < this.rect.y + this.rect.height) && (box.y + box.height > this.rect.y);
+  }
+
   /** The per-repetition offset vector for repetition index k. */
   offset(k) {
     const d = k * this.period;

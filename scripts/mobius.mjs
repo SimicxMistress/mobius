@@ -1,15 +1,23 @@
 import { MODULE_ID, log } from "./constants.mjs";
 import { registerBehavior } from "./behavior.mjs";
 import { registerSettings } from "./settings.mjs";
+import { registerEdgeCloning } from "./edges.mjs";
 import { GhostLayer } from "./ghosts.mjs";
+import { Backdrop } from "./backdrop.mjs";
+import { CorridorLights } from "./lights.mjs";
+import { Mirror } from "./mirror.mjs";
 import { activeCorridors } from "./geometry.mjs";
 import { probe, diagnose, trace, drawDebugOverlay } from "./debug.mjs";
 
 Hooks.once("init", () => {
   registerSettings();
   registerBehavior();
+  registerEdgeCloning();
 
-  const api = { probe, diagnose, trace, drawDebugOverlay, activeCorridors, GhostLayer };
+  const api = {
+    probe, diagnose, trace, drawDebugOverlay,
+    activeCorridors, Mirror, GhostLayer, Backdrop, CorridorLights
+  };
   game.modules.get(MODULE_ID).api = api;
   globalThis.mobius = api;
 
@@ -21,40 +29,46 @@ Hooks.once("ready", () => {
 });
 
 /* -------------------------------------------- */
-/*  Ghost layer lifecycle                       */
+/*  Canvas lifecycle                            */
 /* -------------------------------------------- */
 
-Hooks.on("canvasReady", () => {
-  const layer = GhostLayer.create();
-  layer.attach();
-  layer.rebuildSoon();
-});
-
-Hooks.on("canvasTearDown", () => {
-  GhostLayer.instance?.detach();
-});
+Hooks.on("canvasReady", () => Mirror.attach());
+Hooks.on("canvasTearDown", () => Mirror.detach());
 
 /* -------------------------------------------- */
-/*  What invalidates the ghosts                 */
+/*  What invalidates the mirrored layers        */
 /* -------------------------------------------- */
 
-// Structural changes: which tokens exist, which corridors exist and where.
+// Corridor geometry or walls changed: vision polygons are now wrong, so rebuild edges too.
 for (const hook of [
-  "createToken", "deleteToken",
   "createRegion", "updateRegion", "deleteRegion",
-  "createRegionBehavior", "updateRegionBehavior", "deleteRegionBehavior"
+  "createRegionBehavior", "updateRegionBehavior", "deleteRegionBehavior",
+  "createWall", "updateWall", "deleteWall"
 ]) {
-  Hooks.on(hook, () => GhostLayer.instance?.rebuildSoon());
+  Hooks.on(hook, () => Mirror.rebuildAll());
 }
 
+// Art and lights changed: repaint, but leave the vision polygons alone.
+for (const hook of [
+  "createTile", "updateTile", "deleteTile",
+  "createAmbientLight", "updateAmbientLight", "deleteAmbientLight"
+]) {
+  Hooks.on(hook, () => Mirror.rebuildScenery());
+}
+
+// Token population changed.
+Hooks.on("createToken", () => Mirror.rebuildTokens());
+Hooks.on("deleteToken", () => Mirror.rebuildTokens());
+
 // A token moving between corridors changes which ghosts should exist, not just where they
-// are, so position updates rebuild rather than refresh.
+// are, so position updates rebuild rather than refresh. Edges and lights are untouched --
+// this is the hot path.
 Hooks.on("updateToken", (doc, changed) => {
   const moved = ("x" in changed) || ("y" in changed);
-  if (moved) GhostLayer.instance?.rebuildSoon();
-  else GhostLayer.instance?.refreshSoon();
+  if (moved) Mirror.rebuildTokens();
+  else Mirror.refreshTokens();
 });
 
 // Cheap passes: the token re-rendered, or the vision polygons changed.
-Hooks.on("refreshToken", () => GhostLayer.instance?.refreshSoon());
-Hooks.on("sightRefresh", () => GhostLayer.instance?.refreshSoon());
+Hooks.on("refreshToken", () => Mirror.refreshTokens());
+Hooks.on("sightRefresh", () => Mirror.refreshTokens());

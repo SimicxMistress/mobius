@@ -1,7 +1,7 @@
 import { MODULE_ID, debug } from "./constants.mjs";
 import { Corridor, regionBounds, validateRegionShape } from "./geometry.mjs";
 import { wrapAtSeam, wrapAtBlockedEnd, wasDisplaced } from "./wrap.mjs";
-import { GhostLayer } from "./ghosts.mjs";
+import { Mirror } from "./mirror.mjs";
 
 const { BooleanField, NumberField, StringField } = foundry.data.fields;
 
@@ -38,6 +38,10 @@ export class MobiusCorridorBehavior extends foundry.data.regionBehaviors.RegionB
         step: 1
       }),
       ghostTokens: new BooleanField({ initial: true }),
+      cloneWalls: new BooleanField({ initial: true }),
+      cloneBackground: new BooleanField({ initial: true }),
+      cloneTiles: new BooleanField({ initial: true }),
+      cloneLights: new BooleanField({ initial: true }),
       notifyOnWrap: new BooleanField({ initial: false })
     };
   }
@@ -95,7 +99,7 @@ export class MobiusCorridorBehavior extends foundry.data.regionBehaviors.RegionB
 
     debug(`${event.name} for "${token.name}" on ${corridor.id}`);
     const wrapped = await strategy(corridor, token, movement);
-    if (wrapped) GhostLayer.instance?.rebuildSoon();
+    if (wrapped) Mirror.rebuildTokens();
   }
 
   /**
@@ -115,11 +119,11 @@ export class MobiusCorridorBehavior extends foundry.data.regionBehaviors.RegionB
     return new Corridor(behavior, rect);
   }
 
-  /** Validate shape and re-prime the ghost layer whenever this behavior changes. */
+  /** Validate the shape whenever this behavior changes. The updateRegionBehavior hook
+   *  already drives the mirrored layers, so do not rebuild them a second time here. */
   _onUpdate(changed, options, userId) {
     super._onUpdate?.(changed, options, userId);
     if (this.region) validateRegionShape(this.region);
-    GhostLayer.instance?.rebuildSoon();
   }
 }
 

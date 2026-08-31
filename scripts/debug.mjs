@@ -1,6 +1,7 @@
 import { MODULE_ID, BEHAVIOR_TYPE, log, warn } from "./constants.mjs";
 import { activeCorridors, regionBounds } from "./geometry.mjs";
 import { GhostLayer } from "./ghosts.mjs";
+import { CorridorLights } from "./lights.mjs";
 
 /**
  * Walk the whole chain from "is the module loaded" to "can this behavior resolve a
@@ -22,6 +23,13 @@ export function diagnose() {
   check("behavior type registered", !!CONFIG.RegionBehavior.dataModels[BEHAVIOR_TYPE], BEHAVIOR_TYPE);
   check("canvas ready", !!canvas?.ready, canvas?.scene?.name);
   check("ghost layer attached", !!GhostLayer.instance, `${GhostLayer.instance?.ghostCount ?? 0} ghost(s)`);
+
+  const clonedEdges = canvas?.edges
+    ? [...canvas.edges.keys()].filter(k => String(k).startsWith(`${MODULE_ID}.`)).length
+    : 0;
+  check("cloned wall edges", true,
+    clonedEdges ? `${clonedEdges} injected` : "none -- vision will spill past the seams");
+  check("cloned light sources", true, `${CorridorLights.instance?.sourceCount ?? 0} live`);
 
   const scene = canvas?.scene;
   const found = [];
@@ -100,7 +108,11 @@ export function probe() {
       rect: { x: c.rect.x, y: c.rect.y, w: c.rect.width, h: c.rect.height },
       repeats: c.repeats
     })),
-    ghosts: GhostLayer.instance?.ghostCount ?? 0
+    mirrored: {
+      ghosts: GhostLayer.instance?.ghostCount ?? 0,
+      clonedEdges: canvas?.edges ? [...canvas.edges.keys()].filter(k => String(k).startsWith(`${MODULE_ID}.`)).length : 0,
+      clonedLights: CorridorLights.instance?.sourceCount ?? 0
+    }
   };
 
   log("probe report:");

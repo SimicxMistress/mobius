@@ -1,5 +1,7 @@
 import { MODULE_ID, SETTINGS } from "./constants.mjs";
 import { GhostLayer } from "./ghosts.mjs";
+import { Backdrop } from "./backdrop.mjs";
+import { CorridorLights } from "./lights.mjs";
 
 export function registerSettings() {
   game.settings.register(MODULE_ID, SETTINGS.ghostsEnabled, {
@@ -10,6 +12,26 @@ export function registerSettings() {
     type: Boolean,
     default: true,
     onChange: () => GhostLayer.instance?.rebuildSoon()
+  });
+
+  game.settings.register(MODULE_ID, SETTINGS.backdropEnabled, {
+    name: "MOBIUS.SETTINGS.backdropEnabled.name",
+    hint: "MOBIUS.SETTINGS.backdropEnabled.hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => Backdrop.instance?.rebuildSoon()
+  });
+
+  game.settings.register(MODULE_ID, SETTINGS.lightsEnabled, {
+    name: "MOBIUS.SETTINGS.lightsEnabled.name",
+    hint: "MOBIUS.SETTINGS.lightsEnabled.hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => CorridorLights.instance?.rebuildSoon()
   });
 
   game.settings.register(MODULE_ID, SETTINGS.maxGhostsPerToken, {
